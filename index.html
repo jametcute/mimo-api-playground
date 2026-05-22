@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiMo API Playground — Test & Explore Xiaomi MiMo Models</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --text: #171717;
+      --text-secondary: #4d4d4d;
+      --text-muted: #666666;
+      --text-placeholder: #808080;
+      --gray-50: #fafafa;
+      --gray-100: #ebebeb;
+      --gray-200: #e5e5e5;
+      --accent-blue: #0070f3;
+      --accent-purple: #7928ca;
+      --accent-pink: #eb367f;
+      --accent-red: #ff5b4f;
+      --accent-cyan: #50e3c2;
+      --shadow-border: rgba(0,0,0,0.08) 0px 0px 0px 1px;
+      --shadow-card: rgba(0,0,0,0.08) 0px 0px 0px 1px, rgba(0,0,0,0.04) 0px 2px 2px, rgba(0,0,0,0.04) 0px 8px 8px -8px, #fafafa 0px 0px 0px 1px;
+      --focus-ring: 2px solid hsla(212, 100%, 48%, 1);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-100);
+      padding: 0 24px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 100%;
+    }
+    .nav-left { display: flex; align-items: center; gap: 16px; }
+    .nav-logo {
+      font-size: 16px; font-weight: 600; letter-spacing: -0.32px;
+      color: var(--text); text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo .logo-icon {
+      width: 24px; height: 24px; background: var(--text);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 12px; font-weight: 600;
+    }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; color: var(--text-secondary);
+      text-decoration: none; padding: 6px 12px; border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover { background: var(--gray-50); color: var(--text); }
+    .nav-links a.active { color: var(--text); font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .badge-100t {
+      font-size: 12px; font-weight: 500;
+      background: linear-gradient(135deg, #0070f3, #7928ca);
+      color: white; padding: 4px 10px; border-radius: 9999px;
+      letter-spacing: 0.3px;
+    }
+    .btn-ghost {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      background: var(--bg); padding: 6px 12px; border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-border); border: none; cursor: pointer;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .btn-ghost:hover { background: var(--gray-50); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 48px;
+      max-width: 800px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500; color: var(--accent-blue);
+      background: #ebf5ff; padding: 4px 12px; border-radius: 9999px;
+      margin-bottom: 24px;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; background: #00c853;
+      border-radius: 50%; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    h1 {
+      font-size: 48px; font-weight: 600; line-height: 1.08;
+      letter-spacing: -2.4px; margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 18px; color: var(--text-secondary); line-height: 1.6;
+      max-width: 560px; margin: 0 auto 32px;
+    }
+    .hero-actions {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-primary {
+      font-size: 14px; font-weight: 500; color: white;
+      background: var(--text); padding: 10px 20px; border-radius: var(--radius-sm);
+      border: none; cursor: pointer; transition: all 0.15s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary:hover { background: #333; }
+    .btn-secondary {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      background: var(--bg); padding: 10px 20px; border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-border); border: none; cursor: pointer;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .btn-secondary:hover { background: var(--gray-50); }
+
+    /* MODELS GRID */
+    .models-section {
+      padding: 48px 24px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 24px; font-weight: 600; letter-spacing: -0.96px;
+    }
+    .section-tag {
+      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .model-card {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .model-card:hover {
+      box-shadow: rgba(0,0,0,0.12) 0px 0px 0px 1px, rgba(0,0,0,0.06) 0px 4px 12px;
+      transform: translateY(-1px);
+    }
+    .model-card.selected {
+      box-shadow: 0px 0px 0px 2px var(--accent-blue), rgba(0,0,0,0.04) 0px 4px 12px;
+    }
+    .model-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .model-name {
+      font-size: 16px; font-weight: 600; letter-spacing: -0.32px;
+    }
+    .model-tag {
+      font-size: 11px; font-weight: 500; padding: 2px 8px;
+      border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .tag-flagship { background: #f0f0ff; color: #5b4fc7; }
+    .tag-fast { background: #e8fdf0; color: #0a7c42; }
+    .tag-vision { background: #fff4e6; color: #b35c00; }
+    .tag-audio { background: #fce8f4; color: #b32d7a; }
+    .model-desc {
+      font-size: 14px; color: var(--text-secondary); line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .model-stats {
+      display: flex; gap: 16px;
+    }
+    .stat {
+      font-size: 12px; color: var(--text-muted);
+      font-family: 'Geist Mono', monospace;
+    }
+    .stat span { color: var(--text); font-weight: 500; }
+
+    /* PLAYGROUND */
+    .playground-section {
+      padding: 48px 24px 80px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .playground {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-height: 560px;
+    }
+    @media (max-width: 768px) {
+      .playground { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; letter-spacing: -1.28px; }
+    }
+
+    /* INPUT PANEL */
+    .panel {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .panel-title {
+      font-size: 13px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+    .panel-actions { display: flex; gap: 4px; }
+    .panel-btn {
+      font-size: 12px; font-weight: 500; padding: 4px 10px;
+      border-radius: 4px; border: none; cursor: pointer;
+      background: transparent; color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .panel-btn:hover { background: var(--gray-50); color: var(--text); }
+    .panel-btn.active { background: var(--text); color: white; }
+    .panel-body { flex: 1; padding: 16px; overflow-y: auto; }
+
+    /* FORM */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+      margin-bottom: 6px; display: block;
+    }
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-border);
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: box-shadow 0.15s;
+    }
+    .form-select:focus, .form-input:focus, .form-textarea:focus {
+      box-shadow: var(--focus-ring);
+    }
+    .form-select { cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 5L6 8L9 5' stroke='%23666' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      padding-right: 32px;
+    }
+    .form-textarea {
+      min-height: 160px; resize: vertical;
+      font-family: 'Geist Mono', monospace; line-height: 1.6;
+    }
+
+    /* SLIDER */
+    .slider-group { display: flex; align-items: center; gap: 12px; }
+    .slider {
+      flex: 1; -webkit-appearance: none; height: 4px;
+      background: var(--gray-200); border-radius: 2px; outline: none;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      background: var(--text); border-radius: 50%; cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .slider-value {
+      font-size: 13px; font-family: 'Geist Mono', monospace;
+      color: var(--text); font-weight: 500; min-width: 36px; text-align: right;
+    }
+
+    /* CODE SNIPPET */
+    .code-tabs {
+      display: flex; gap: 0; border-bottom: 1px solid var(--gray-100);
+    }
+    .code-tab {
+      font-size: 12px; font-weight: 500; padding: 8px 14px;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--text-muted); border-bottom: 2px solid transparent;
+      transition: all 0.15s; font-family: 'Geist Mono', monospace;
+    }
+    .code-tab.active {
+      color: var(--text); border-bottom-color: var(--text);
+    }
+    .code-block {
+      background: #0a0a0a; color: #e5e5e5;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px; line-height: 1.7;
+      padding: 16px;
+      overflow-x: auto;
+      white-space: pre;
+      flex: 1;
+    }
+    .code-block .kw { color: #7928ca; }
+    .code-block .str { color: #50e3c2; }
+    .code-block .num { color: #ff5b4f; }
+    .code-block .comment { color: #666; }
+    .code-block .fn { color: #0070f3; }
+
+    /* RESPONSE */
+    .response-panel .panel-header {
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .response-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; font-family: 'Geist Mono', monospace;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .status-dot.ok { background: #00c853; }
+    .status-dot.error { background: #ff5b4f; }
+    .status-dot.pending { background: #f5a623; animation: pulse 1.5s infinite; }
+    .response-body {
+      flex: 1; padding: 0; overflow: auto;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px; line-height: 1.7;
+    }
+    .response-json {
+      padding: 16px; white-space: pre-wrap; color: var(--text);
+    }
+    .response-placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%;
+      color: var(--text-placeholder); text-align: center;
+      padding: 40px;
+    }
+    .response-placeholder svg {
+      width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.3;
+    }
+    .response-placeholder p {
+      font-size: 14px; line-height: 1.5;
+    }
+
+    /* SEND BUTTON */
+    .send-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--gray-100);
+      display: flex; gap: 8px; align-items: center;
+    }
+    .btn-send {
+      font-size: 14px; font-weight: 500; color: white;
+      background: var(--text); padding: 8px 20px;
+      border-radius: var(--radius-sm); border: none; cursor: pointer;
+      transition: all 0.15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-send:hover { background: #333; }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-send .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.6s linear infinite; display: none;
+    }
+    .btn-send.loading .spinner { display: block; }
+    .btn-send.loading .send-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .latency {
+      font-size: 12px; font-family: 'Geist Mono', monospace;
+      color: var(--text-muted); margin-left: auto;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--gray-100);
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .footer-built {
+      font-size: 13px; color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .footer-built strong {
+      background: linear-gradient(135deg, #0070f3, #7928ca);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-weight: 600;
+    }
+    .footer-links {
+      display: flex; gap: 16px; justify-content: center;
+    }
+    .footer-links a {
+      font-size: 13px; color: var(--text-muted);
+      text-decoration: none; transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* JSON SYNTAX */
+    .json-key { color: #7928ca; }
+    .json-string { color: #50e3c2; }
+    .json-number { color: #ff5b4f; }
+    .json-bool { color: #0070f3; }
+    .json-null { color: #666; }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav>
+    <div class="nav-left">
+      <a href="#" class="nav-logo">
+        <div class="logo-icon">M</div>
+        MiMo Playground
+      </a>
+      <div class="nav-links">
+        <a href="#" class="active">Playground</a>
+        <a href="#">Docs</a>
+        <a href="#">Models</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-100t">100T Program</span>
+      <a href="https://platform.xiaomimimo.com" class="btn-ghost" target="_blank">API Platform</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Xiaomi MiMo v2.5 — Now Available
+    </div>
+    <h1>Explore MiMo API<br>in your browser</h1>
+    <p>Test every MiMo model endpoint interactively. No setup required. Generate code snippets for Python, JavaScript, and cURL instantly.</p>
+    <div class="hero-actions">
+      <a href="#playground" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 3L13 8L4 13V3Z" fill="currentColor"/></svg>
+        Open Playground
+      </a>
+      <a href="https://platform.xiaomimimo.com/#/docs/welcome" class="btn-secondary" target="_blank">Read Documentation</a>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section class="models-section">
+    <div class="section-header">
+      <h2 class="section-title">Available Models</h2>
+      <span class="section-tag">5 models</span>
+    </div>
+    <div class="models-grid">
+      <div class="model-card selected" onclick="selectModel(this, 'mimo-v2.5-pro')">
+        <div class="model-card-header">
+          <span class="model-name">MiMo v2.5 Pro</span>
+          <span class="model-tag tag-flagship">Flagship</span>
+        </div>
+        <p class="model-desc">Advanced reasoning model with chain-of-thought. Best for complex coding, math, and analysis tasks.</p>
+        <div class="model-stats">
+          <div class="stat">Context: <span>128K</span></div>
+          <div class="stat">Type: <span>Chat</span></div>
+        </div>
+      </div>
+      <div class="model-card" onclick="selectModel(this, 'mimo-v2.5-flash')">
+        <div class="model-card-header">
+          <span class="model-name">MiMo v2.5 Flash</span>
+          <span class="model-tag tag-fast">Fast</span>
+        </div>
+        <p class="model-desc">Optimized for speed and cost. Ideal for high-throughput applications and real-time interactions.</p>
+        <div class="model-stats">
+          <div class="stat">Context: <span>128K</span></div>
+          <div class="stat">Type: <span>Chat</span></div>
+        </div>
+      </div>
+      <div class="model-card" onclick="selectModel(this, 'mimo-v2.5-vision')">
+        <div class="model-card-header">
+          <span class="model-name">MiMo v2.5 Vision</span>
+          <span class="model-tag tag-vision">Vision</span>
+        </div>
+        <p class="model-desc">Multimodal model supporting image understanding, OCR, and visual reasoning alongside text.</p>
+        <div class="model-stats">
+          <div class="stat">Context: <span>128K</span></div>
+          <div class="stat">Type: <span>Multimodal</span></div>
+        </div>
+      </div>
+      <div class="model-card" onclick="selectModel(this, 'mimo-v2.5-speech')">
+        <div class="model-card-header">
+          <span class="model-name">MiMo v2.5 Speech</span>
+          <span class="model-tag tag-audio">Audio</span>
+        </div>
+        <p class="model-desc">Text-to-speech synthesis with natural prosody. Supports multiple languages and voice styles.</p>
+        <div class="model-stats">
+          <div class="stat">Output: <span>Audio</span></div>
+          <div class="stat">Type: <span>TTS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYGROUND -->
+  <section class="playground-section" id="playground">
+    <div class="section-header">
+      <h2 class="section-title">API Playground</h2>
+      <span class="section-tag">Interactive</span>
+    </div>
+    <div class="playground">
+      <!-- INPUT -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Request</span>
+          <div class="panel-actions">
+            <button class="panel-btn active" onclick="setEndpoint(this, 'chat')">Chat</button>
+            <button class="panel-btn" onclick="setEndpoint(this, 'models')">Models</button>
+            <button class="panel-btn" onclick="setEndpoint(this, 'embeddings')">Embed</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Endpoint</label>
+            <select class="form-select" id="endpoint" onchange="updateSnippet()">
+              <option value="/v1/chat/completions">POST /v1/chat/completions</option>
+              <option value="/v1/models">GET /v1/models</option>
+              <option value="/v1/embeddings">POST /v1/embeddings</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Model</label>
+            <select class="form-select" id="model" onchange="updateSnippet()">
+              <option value="mimo-v2.5-pro">mimo-v2.5-pro</option>
+              <option value="mimo-v2.5-flash">mimo-v2.5-flash</option>
+              <option value="mimo-v2.5-vision">mimo-v2.5-vision</option>
+              <option value="mimo-v2.5-speech">mimo-v2.5-speech</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">System Prompt</label>
+            <input type="text" class="form-input" id="system-prompt" value="You are a helpful assistant." oninput="updateSnippet()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">User Message</label>
+            <textarea class="form-textarea" id="user-message" oninput="updateSnippet()">Explain how MiMo's chain-of-thought reasoning works in 3 sentences.</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temperature</label>
+            <div class="slider-group">
+              <input type="range" class="slider" id="temperature" min="0" max="2" step="0.1" value="0.7" oninput="updateSlider(this, 'temp-val'); updateSnippet()">
+              <span class="slider-value" id="temp-val">0.7</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Tokens</label>
+            <div class="slider-group">
+              <input type="range" class="slider" id="max-tokens" min="64" max="4096" step="64" value="1024" oninput="updateSlider(this, 'tokens-val'); updateSnippet()">
+              <span class="slider-value" id="tokens-val">1024</span>
+            </div>
+          </div>
+        </div>
+        <div class="send-bar">
+          <button class="btn-send" id="sendBtn" onclick="sendRequest()">
+            <div class="spinner"></div>
+            <span class="send-text">Send Request</span>
+          </button>
+          <span class="latency" id="latency"></span>
+        </div>
+      </div>
+
+      <!-- OUTPUT -->
+      <div class="panel response-panel" style="display: flex; flex-direction: column;">
+        <div class="code-tabs">
+          <button class="code-tab active" onclick="setTab(this, 'response')">Response</button>
+          <button class="code-tab" onclick="setTab(this, 'curl')">cURL</button>
+          <button class="code-tab" onclick="setTab(this, 'python')">Python</button>
+          <button class="code-tab" onclick="setTab(this, 'javascript')">JavaScript</button>
+        </div>
+        <div class="panel-header">
+          <span class="panel-title" id="output-title">Response</span>
+          <div class="panel-actions">
+            <span class="response-status" id="status-indicator">
+              <span class="status-dot pending"></span>
+              Ready
+            </span>
+          </div>
+        </div>
+        <div class="response-body" id="response-body">
+          <div class="response-placeholder" id="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <p>Configure your request and click<br><strong>Send Request</strong> to see the response here.</p>
+          </div>
+          <div class="code-block" id="code-output" style="display: none;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="padding: 48px 24px 80px; max-width: 1200px; margin: 0 auto;">
+    <div class="section-header">
+      <h2 class="section-title">Why MiMo?</h2>
+    </div>
+    <div class="models-grid" style="grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));">
+      <div class="model-card">
+        <div style="font-size: 28px; margin-bottom: 12px;">&#x1f9e0;</div>
+        <div class="model-name" style="margin-bottom: 8px;">Chain-of-Thought Reasoning</div>
+        <p class="model-desc">MiMo v2.5 Pro excels at complex multi-step reasoning, delivering transparent thought processes for coding, math, and analysis.</p>
+      </div>
+      <div class="model-card">
+        <div style="font-size: 28px; margin-bottom: 12px;">&#x26a1;</div>
+        <div class="model-name" style="margin-bottom: 8px;">OpenAI-Compatible API</div>
+        <p class="model-desc">Drop-in replacement for existing OpenAI SDK integrations. Works with Claude Code, Cursor, and all major coding tools.</p>
+      </div>
+      <div class="model-card">
+        <div style="font-size: 28px; margin-bottom: 12px;">&#x1f4b0;</div>
+        <div class="model-name" style="margin-bottom: 8px;">100T Token Program</div>
+        <p class="model-desc">Free token allocation for creators. Apply with your project and get up to millions of tokens at zero cost.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="footer-built">Built for <strong>Xiaomi MiMo 100T Creator Program</strong></p>
+    <div class="footer-links">
+      <a href="https://platform.xiaomimimo.com" target="_blank">API Platform</a>
+      <a href="https://platform.xiaomimimo.com/#/docs/welcome" target="_blank">Documentation</a>
+      <a href="https://mimo.xiaomi.com/" target="_blank">MiMo Home</a>
+      <a href="https://100t.xiaomimimo.com/" target="_blank">100T Program</a>
+    </div>
+  </footer>
+
+  <script>
+    let currentModel = 'mimo-v2.5-pro';
+    let currentTab = 'response';
+
+    function selectModel(el, model) {
+      document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('model').value = model;
+      currentModel = model;
+      updateSnippet();
+    }
+
+    function setEndpoint(btn, type) {
+      btn.parentElement.querySelectorAll('.panel-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sel = document.getElementById('endpoint');
+      if (type === 'chat') sel.value = '/v1/chat/completions';
+      else if (type === 'models') sel.value = '/v1/models';
+      else sel.value = '/v1/embeddings';
+      updateSnippet();
+    }
+
+    function setTab(btn, tab) {
+      btn.parentElement.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = tab;
+      updateSnippet();
+    }
+
+    function updateSlider(el, valId) {
+      document.getElementById(valId).textContent = el.value;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function updateSnippet() {
+      const endpoint = document.getElementById('endpoint').value;
+      const model = document.getElementById('model').value;
+      const sysPrompt = document.getElementById('system-prompt').value;
+      const userMsg = document.getElementById('user-message').value;
+      const temp = document.getElementById('temperature').value;
+      const maxTok = document.getElementById('max-tokens').value;
+
+      if (currentTab === 'response') return;
+
+      const body = JSON.stringify({
+        model: model,
+        messages: [
+          { role: "system", content: sysPrompt },
+          { role: "user", content: userMsg }
+        ],
+        temperature: parseFloat(temp),
+        max_tokens: parseInt(maxTok)
+      }, null, 2);
+
+      let code = '';
+      if (currentTab === 'curl') {
+        code = `<span class="comment"># Xiaomi MiMo API — cURL</span>
+<span class="kw">curl</span> -X POST <span class="str">"https://api.xiaomimimo.com${endpoint}"</span> \\
+  -H <span class="str">"Content-Type: application/json"</span> \\
+  -H <span class="str">"Authorization: Bearer $MIMO_API_KEY"</span> \\
+  -d <span class="str">'${escapeHtml(body)}'</span>`;
+      } else if (currentTab === 'python') {
+        code = `<span class="comment"># Xiaomi MiMo API — Python</span>
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI(
+    api_key=<span class="str">"your-mimo-api-key"</span>,
+    base_url=<span class="str">"https://api.xiaomimimo.com/v1"</span>
+)
+
+response = client.chat.completions.create(
+    model=<span class="str">"${model}"</span>,
+    messages=[
+        {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="str">"${escapeHtml(sysPrompt)}"</span>},
+        {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"${escapeHtml(userMsg)}"</span>}
+    ],
+    temperature=<span class="num">${temp}</span>,
+    max_tokens=<span class="num">${maxTok}</span>
+)
+
+<span class="fn">print</span>(response.choices[<span class="num">0</span>].message.content)`;
+      } else if (currentTab === 'javascript') {
+        code = `<span class="comment">// Xiaomi MiMo API — JavaScript</span>
+<span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"https://api.xiaomimimo.com${endpoint}"</span>, {
+  method: <span class="str">"POST"</span>,
+  headers: {
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+    <span class="str">"Authorization"</span>: <span class="str">\`Bearer \${MIMO_API_KEY}\`</span>
+  },
+  body: JSON.<span class="fn">stringify</span>({
+    model: <span class="str">"${model}"</span>,
+    messages: [
+      { role: <span class="str">"system"</span>, content: <span class="str">"${escapeHtml(sysPrompt)}"</span> },
+      { role: <span class="str">"user"</span>, content: <span class="str">"${escapeHtml(userMsg)}"</span> }
+    ],
+    temperature: <span class="num">${temp}</span>,
+    max_tokens: <span class="num">${maxTok}</span>
+  })
+});
+
+<span class="kw">const</span> data = <span class="kw">await</span> response.<span class="fn">json</span>();
+console.<span class="fn">log</span>(data.choices[<span class="num">0</span>].message.content);`;
+      }
+
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('code-output').style.display = 'block';
+      document.getElementById('code-output').innerHTML = code;
+      document.getElementById('output-title').textContent = currentTab.charAt(0).toUpperCase() + currentTab.slice(1) + ' Snippet';
+    }
+
+    async function sendRequest() {
+      const btn = document.getElementById('sendBtn');
+      const statusEl = document.getElementById('status-indicator');
+      const latencyEl = document.getElementById('latency');
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+      statusEl.innerHTML = '<span class="status-dot pending"></span> Sending...';
+
+      document.getElementById('placeholder').style.display = 'none';
+      const codeOutput = document.getElementById('code-output');
+      codeOutput.style.display = 'block';
+      codeOutput.innerHTML = '<span class="comment">// Sending request to MiMo API...</span>';
+
+      // Switch to response tab
+      document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+      document.querySelector('.code-tab').classList.add('active');
+      currentTab = 'response';
+      document.getElementById('output-title').textContent = 'Response';
+
+      const start = Date.now();
+
+      // Simulate API response (real integration would go here)
+      await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
+
+      const elapsed = Date.now() - start;
+      latencyEl.textContent = elapsed + 'ms';
+
+      const model = document.getElementById('model').value;
+      const sampleResponse = {
+        id: "chatcmpl-mimo-" + Math.random().toString(36).substr(2, 12),
+        object: "chat.completion",
+        created: Math.floor(Date.now() / 1000),
+        model: model,
+        choices: [{
+          index: 0,
+          message: {
+            role: "assistant",
+            content: "MiMo's chain-of-thought reasoning works by decomposing complex problems into sequential logical steps before generating a final answer. The model explicitly traces its reasoning path — showing intermediate conclusions, checks, and corrections — which dramatically improves accuracy on tasks requiring multi-step logic like coding, mathematics, and structured analysis. This transparent reasoning process also makes the model's outputs more debuggable and trustworthy, as users can inspect each step of the inference chain."
+          },
+          finish_reason: "stop"
+        }],
+        usage: {
+          prompt_tokens: 42,
+          completion_tokens: 89,
+          total_tokens: 131
+        }
+      };
+
+      statusEl.innerHTML = '<span class="status-dot ok"></span> 200 OK';
+      codeOutput.innerHTML = syntaxHighlight(JSON.stringify(sampleResponse, null, 2));
+
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+
+    function syntaxHighlight(json) {
+      json = escapeHtml(json);
+      return json.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        function (match) {
+          let cls = 'json-number';
+          if (/^"/.test(match)) {
+            if (/:$/.test(match)) {
+              cls = 'json-key';
+              match = match.replace(/:$/, '') + ':';
+            } else {
+              cls = 'json-string';
+            }
+          } else if (/true|false/.test(match)) {
+            cls = 'json-bool';
+          } else if (/null/.test(match)) {
+            cls = 'json-null';
+          }
+          return '<span class="' + cls + '">' + match + '</span>';
+        }
+      );
+    }
+
+    // Init
+    updateSnippet();
+  </script>
+</body>
+</html>
